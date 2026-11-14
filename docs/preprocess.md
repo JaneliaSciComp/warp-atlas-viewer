@@ -165,10 +165,10 @@ like every other binary. They get their **own** manifest rather than entries in
 fetch a mesh lazily, only when a toggle turns it on.
 
 ```
-preprocessed/meshOutline.bin.gz      0.59 MB gz  (1.98 MB raw)
-preprocessed/meshFibers.bin.gz       0.10 MB gz  (0.35 MB raw)
-preprocessed/meshCellBodies.bin.gz   0.10 MB gz  (0.35 MB raw)
-preprocessed/meshes.json
+data/processed/meshOutline.bin.gz      0.59 MB gz  (1.98 MB raw)
+data/processed/meshFibers.bin.gz       0.10 MB gz  (0.35 MB raw)
+data/processed/meshCellBodies.bin.gz   0.10 MB gz  (0.35 MB raw)
+data/processed/meshes.json
 ```
 
 ### Self-check

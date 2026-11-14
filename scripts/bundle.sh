@@ -3,8 +3,8 @@
 # anywhere a directory of static files can be served.
 #
 #   - index.html uses relative asset paths (Vite base: './')
-#   - preprocessed binaries are copied into dist/preprocessed/
-#   - dataLoader.ts fetches them via './preprocessed/...' relative URLs
+#   - preprocessed binaries are copied into dist/data/processed/
+#   - dataLoader.ts fetches them via './data/processed/...' relative URLs
 #   - docs at dist/docs/ ship with an absolute base baked in
 #     (VitePress can't emit relative asset URLs); set BASE to match
 #     the deploy subpath, e.g.  BASE=/warp/ bash scripts/bundle.sh
@@ -15,8 +15,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-if [ ! -d preprocessed ] || [ ! -f preprocessed/neurons.json ]; then
-  echo "ERROR: ./preprocessed/ is empty or missing." >&2
+if [ ! -f data/processed/neurons.json ]; then
+  echo "ERROR: ./data/processed/ is empty or missing." >&2
   echo "  Run: python3 scripts/preprocess.py" >&2
   exit 1
 fi
@@ -38,9 +38,10 @@ echo "==> Building app bundle (BASE=${BASE})..."
 export VITE_WARP_DOCS_URL=./docs/
 npm run build
 
-echo "==> Copying preprocessed data into dist/..."
-rm -rf dist/preprocessed
-cp -r preprocessed dist/preprocessed
+echo "==> Copying preprocessed data into dist/data/processed/..."
+rm -rf dist/data
+mkdir -p dist/data
+cp -r data/processed dist/data/processed
 
 echo "==> Building docs into dist/docs/ (DOCS_BASE=${DOCS_BASE})..."
 DOCS_BASE="$DOCS_BASE" npm run docs:build

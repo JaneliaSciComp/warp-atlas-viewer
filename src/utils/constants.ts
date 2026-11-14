@@ -1,6 +1,6 @@
 // Mock-data fallback labels. The real data ships with its own gene /
 // region / stimulus / cluster names via the JSON manifest, so these
-// values are only used when ./preprocessed/neurons.json is missing.
+// values are only used when ./data/processed/neurons.json is missing.
 
 export const GENE_NAMES: string[] = [
   'cart2', 'glyt2', 'tac1', 'pvalb7', 'npb', 'grm1b', 'irx1b', 'dat',

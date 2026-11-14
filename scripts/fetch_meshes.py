@@ -12,11 +12,11 @@ scripts/preprocess.py applies to cell positions:
     out_y = -(stl_y - voxelCenter[1])    # AP, negated so rostral is +Y
     out_z =   stl_z - voxelCenter[2]     # DV
 
-voxelCenter is read from preprocessed/neurons.json rather than hardcoded,
+voxelCenter is read from data/processed/neurons.json rather than hardcoded,
 so the mesh center can never drift from the cell center.
 
 Output is one gzipped Float32 vertex blob per mesh (non-indexed, 9 floats
-per triangle) plus preprocessed/meshes.json. Note this is a SEPARATE
+per triangle) plus data/processed/meshes.json. Note this is a SEPARATE
 manifest from neurons.json: it keeps the primary load path untouched and
 lets the viewer fetch meshes lazily, only when a user turns one on.
 
@@ -40,7 +40,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / 'preprocessed'
+OUT = ROOT / 'data' / 'processed'
 MANIFEST = OUT / 'neurons.json'
 
 BASE = 'https://api.mapzebrain.org/media/Brains/'

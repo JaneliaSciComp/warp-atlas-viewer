@@ -74,17 +74,24 @@ npm install
 
 The raw WARP dataset is [hosted on Figshare](https://figshare.com/s/d1d19b105c4f74865c32). Open the link and click the "Download all" button.
 
-Extract the archive into `./data/` so the layout looks like:
+Extract the archive into `./data/raw/` so the layout looks like:
 
 ```
 data/
-  Fish1/, Fish2/, Fish3/    raw per-fish folders (gene spot counts, ephys, masks, ...)
-  postprocessed/            cell-level analysis arrays from the manuscript pipeline
+  raw/                        the Figshare download, untouched (gitignored)
+    Fish1/, Fish2/, Fish3/    raw per-fish folders (gene spot counts, ephys, masks, ...)
+    postprocessed/            cell-level analysis arrays from the manuscript pipeline
+  processed/                  what the scripts below write (gitignored)
 ```
+
+Both subfolders are disposable: delete `data/raw/` and re-download to get it
+back; delete `data/processed/` and re-run the scripts below to rebuild it.
+(Maintainers with a Figshare cookie can automate the download with
+`scripts/download.sh`.)
 
 ### 2. Preprocess
 
-The viewer doesn't load the `.npy` files directly. Instead, `scripts/preprocess.py` converts them to typed-array `.bin` blobs (positions, gene matrices, traces) plus a JSON manifest, and writes everything to `./preprocessed/`:
+The viewer doesn't load the `.npy` files directly. Instead, `scripts/preprocess.py` converts them to typed-array `.bin` blobs (positions, gene matrices, traces) plus a JSON manifest, and writes everything to `./data/processed/`:
 
 ```bash
 python3 scripts/preprocess.py
@@ -103,7 +110,7 @@ What it does:
 - Computes stimulus on-windows in seconds from the regressor traces, for the Detail-panel trace overlay bars.
 - Gzips every `.bin` to `.bin.gz` so static hosts (GitHub Pages, S3) ship a smaller payload without any server-side compression config. The viewer decompresses each blob in the browser via `DecompressionStream('gzip')`.
 
-Output: `preprocessed/neurons.json` (manifest) plus 12 `.bin.gz` files (~125 MB total).
+Output: `data/processed/neurons.json` (manifest) plus 12 `.bin.gz` files (~125 MB total).
 
 ### 2b. Brain meshes (optional)
 
@@ -113,7 +120,7 @@ python3 scripts/fetch_meshes.py
 
 Downloads mapZebrain's three whole-brain reference meshes (outline, fibers,
 cell bodies), converts them into viewer coordinates, and writes
-`preprocessed/mesh*.bin.gz` plus `preprocessed/meshes.json` (~0.8 MB total).
+`data/processed/mesh*.bin.gz` plus `data/processed/meshes.json` (~0.8 MB total).
 Needs network access, and must run after `preprocess.py` — it reads the
 `voxelCenter` from `neurons.json` so the meshes land in exactly the same space
 as the cells.
@@ -131,7 +138,7 @@ npm run dev
 
 The app will be at `http://localhost:5173/`. The dev server is bound to `0.0.0.0`; if you need to access it from another host, add the hostname to your local `.env.local` file (see [Local dev-server config](#local-dev-server-config) below).
 
-If `./preprocessed/neurons.json` is missing the app surfaces an error. To demo the UI without preprocessing, append `?mock=1` to the URL (e.g. `http://localhost:5173/?mock=1`) and the app will load a 10k-neuron synthetic atlas.
+If `./data/processed/neurons.json` is missing the app surfaces an error. To demo the UI without preprocessing, append `?mock=1` to the URL (e.g. `http://localhost:5173/?mock=1`) and the app will load a 10k-neuron synthetic atlas.
 
 ### Production build
 
@@ -139,11 +146,11 @@ There are two flavours of build:
 
 **`npm run build`**: JS/CSS bundle only. Outputs to `./dist/`. The
 preprocessed binaries are *not* copied; the bundle expects them to be
-served at `./preprocessed/` relative to `index.html`. Use this if you're
+served at `./data/processed/` relative to `index.html`. Use this if you're
 managing the data files separately.
 
 **`npm run bundle`**: fully self-contained static bundle. Runs `npm
-run build`, copies `./preprocessed/` into `./dist/preprocessed/`, and
+run build`, copies `./data/processed/` into `./dist/data/processed/`, and
 builds the docs site into `./dist/docs/`. The result (~125 MB plus the
 app/docs assets) is a
 single directory you can `tar`/`zip`/`rsync` to any static host.
@@ -172,7 +179,7 @@ npx serve dist      # or any static-file server, then open the URL it prints
 ```
 
 `npm run preview` also works for the JS-only build (`npm run build`),
-but you'd need to put `preprocessed/` next to `dist/` for it to find
+but you'd need to put `data/processed/` inside `dist/` for it to find
 the data.
 
 ### Documentation site
@@ -300,7 +307,9 @@ src/
     useUniqueFishIds.ts             memo for fish-id dropdown
 
 scripts/
-  preprocess.py                     numpy → typed-array preprocessor
+  download.sh                       maintainer helper: Figshare → data/raw/
+  preprocess.py                     numpy → typed-array preprocessor (data/raw → data/processed)
+  fetch_meshes.py                   mapZebrain meshes → data/processed (optional)
   bundle.sh                         self-contained `npm run bundle` build
   devEnv.mjs                        loads .env.local for the dev servers
 
@@ -312,13 +321,14 @@ docs/                               VitePress documentation site
 
 .env.local.example                  template for per-developer config
 .env.local                          actual local config (gitignored)
-data/                               raw figshare dump (gitignored)
-preprocessed/                       output of preprocess.py (gitignored)
+data/                               gitignored
+  raw/                              figshare dump; delete + re-download any time
+  processed/                        output of preprocess.py + fetch_meshes.py; delete + re-run any time
 ```
 
 ## Troubleshooting
 
-- **"Loading WARP atlas…" never finishes / Error loading data**: open DevTools → Network and check whether `/preprocessed/neurons.json` 200s. If 404, you skipped preprocessing (append `?mock=1` to demo without it). For other failures, check the JS console for `[dataLoader]` messages.
+- **"Loading WARP atlas…" never finishes / Error loading data**: open DevTools → Network and check whether `/data/processed/neurons.json` 200s. If 404, you skipped preprocessing (append `?mock=1` to demo without it). For other failures, check the JS console for `[dataLoader]` messages.
 - **Bundle warning at build time** about chunks > 500 kB: expected. Three.js and recharts each weigh in well over the threshold. Code-splitting is out of scope for the prototype.
 - **External hostname blocked by Vite**: add it to `WARP_ALLOWED_HOSTS` in your `.env.local` (see [Local dev-server config](#local-dev-server-config)).
 - **Detail / bottom panels disappeared**: they have collapse handles (the `›` on the right edge and the `⌄` at the bottom of the 3D viewer). Click to toggle.

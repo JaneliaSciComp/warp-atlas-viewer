@@ -51,8 +51,8 @@ jobs:
 
       - name: Fetch preprocessed data from S3
         run: |
-          mkdir -p preprocessed
-          cd preprocessed
+          mkdir -p data/processed
+          cd data/processed
           for f in $PREPROCESSED_FILES; do
             echo "==> $DATA_BASE_URL/$f"
             curl -fSL --retry 3 --retry-delay 2 -o "$f" "$DATA_BASE_URL/$f"

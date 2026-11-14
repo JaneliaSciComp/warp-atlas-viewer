@@ -207,7 +207,7 @@ describe('fitDistance', () => {
 });
 
 describe('MZ_REFERENCE_CENTER', () => {
-  // The outline mesh's world bounding box, from preprocessed/meshOutline.bin.gz
+  // The outline mesh's world bounding box, from data/processed/meshOutline.bin.gz
   // (scripts/fetch_meshes.py prints these as `outline world centre / half-span`).
   const OUTLINE_MIN = [-499.19, -283.5, -219.92];
   const OUTLINE_MAX = [405.92, 269.61, 138.47];

@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   // Use relative asset paths in the built index.html so the bundle
   // works no matter what subpath it's deployed at (foo.com/, foo.com/warp/,
-  // file:///…, etc.). Combined with the dataLoader's './preprocessed/'
+  // file:///…, etc.). Combined with the dataLoader's './data/processed/'
   // path, this keeps the whole site self-contained.
   base: './',
   server: {

@@ -34,7 +34,7 @@ export interface ManifestV3 {
   };
 }
 
-const PREPROCESSED_BASE = './preprocessed/';
+const PREPROCESSED_BASE = './data/processed/';
 
 export interface LoadProgress {
   /** 0..1 fraction of total bytes received. */

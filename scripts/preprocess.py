@@ -3,10 +3,9 @@
 Convert the WARP postprocessed numpy data into a small set of typed-array
 binary blobs + a JSON manifest that the web app loads.
 
-Reads from   ./data/postprocessed and ./data/Fish1/assign_spots_em (gene name
-                                  ordering)
-Writes to    ./preprocessed/{neurons.json, *.bin.gz}
-Never modifies anything in ./data/.
+Reads from   ./data/raw/postprocessed and ./data/raw/Fish*/region_names.npy
+Writes to    ./data/processed/{neurons.json, *.bin.gz}
+Never modifies anything in ./data/raw/.
 """
 
 import gzip
@@ -17,11 +16,10 @@ from pathlib import Path
 import numpy as np
 
 REPO = Path(__file__).resolve().parent.parent
-DATA = REPO / 'data'
+DATA = REPO / 'data' / 'raw'
 PP = DATA / 'postprocessed'
-FISH1_SPOTS = DATA / 'Fish1' / 'assign_spots_em'
-OUT = REPO / 'preprocessed'
-OUT.mkdir(exist_ok=True)
+OUT = REPO / 'data' / 'processed'
+OUT.mkdir(parents=True, exist_ok=True)
 
 # Empirically determined column-order of genes_df_All by matching each column
 # against the per-fish *_counts.npy arrays. See the inspection notebook in

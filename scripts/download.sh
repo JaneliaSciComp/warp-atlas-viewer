@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# download.sh — fetch the raw WARP dataset from Figshare into ./data/.
+# download.sh — fetch the raw WARP dataset from Figshare into ./data/raw/.
 #
 # This is a convenience for maintainers re-pulling the source data. End users
 # do not need it: the README points them at the public Figshare landing page
@@ -10,7 +10,7 @@
 #   1. Reads FIGSHARE_URL and FIGSHARE_COOKIE (env vars, or scripts/.env.download).
 #   2. Downloads the share-link zip past Figshare's AWS WAF (uses aria2c with
 #      16 parallel connections if available; otherwise falls back to curl).
-#   3. Unzips into ./data/ and removes the archive.
+#   3. Unzips into ./data/raw/ and removes the archive.
 #
 # Why the cookie dance
 #   The Figshare share link is behind AWS WAF. aria2c/curl without a valid
@@ -29,7 +29,7 @@
 #      Or export them in your shell before running.
 #
 # Usage
-#   ./scripts/download.sh           # download + unzip into ./data/
+#   ./scripts/download.sh           # download + unzip into ./data/raw/
 #   ./scripts/download.sh --help    # print this header
 #
 # When it fails
@@ -37,10 +37,11 @@
 #   link in a browser, copy a fresh Cookie header, and re-run.
 #
 # Output layout
-#   data/Fish1/ Fish2/ Fish3/     raw per-fish folders
-#   data/postprocessed/           cell-level analysis arrays
+#   data/raw/Fish1/ Fish2/ Fish3/     raw per-fish folders
+#   data/raw/postprocessed/           cell-level analysis arrays
 #
-# After this, run `python3 scripts/preprocess.py` to produce ./preprocessed/.
+# ./data/raw/ is disposable: delete it and re-run this script to get it back.
+# After this, run `python3 scripts/preprocess.py` to produce ./data/processed/.
 
 set -euo pipefail
 
@@ -56,7 +57,8 @@ esac
 # Resolve script dir before cd-ing, so the env-file path stays correct.
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR/.."
-mkdir -p data
+RAW=data/raw
+mkdir -p "$RAW"
 
 # Figshare URL + browser-issued cookies (including aws-waf-token) get past the
 # WAF challenge. Both are credentials and must NOT be committed: read them from
@@ -123,27 +125,27 @@ if [ -n "$ARIA2C" ]; then
     --auto-file-renaming=false \
     --console-log-level=notice \
     --summary-interval=2 \
-    -d data -o dataset.zip \
+    -d "$RAW" -o dataset.zip \
     "$URL"
 else
   echo "aria2c not found, using single-stream curl" >&2
-  curl -L --compressed -o data/dataset.zip \
+  curl -L --compressed -o "$RAW/dataset.zip" \
     -H "User-Agent: $UA" \
     -H "Referer: $REFERER" \
     -H "Cookie: $COOKIE" \
     "$URL"
 fi
 
-SIZE=$(stat -c%s data/dataset.zip 2>/dev/null || echo 0)
+SIZE=$(stat -c%s "$RAW/dataset.zip" 2>/dev/null || echo 0)
 if [ "${SIZE}" -lt 1000 ]; then
   echo "ERROR: download failed (got $SIZE bytes). AWS WAF may be blocking. Try in a browser:" >&2
   echo "  $URL" >&2
   exit 1
 fi
 
-if file data/dataset.zip | grep -q "Zip archive"; then
-  unzip -o data/dataset.zip -d data/
-  rm data/dataset.zip
+if file "$RAW/dataset.zip" | grep -q "Zip archive"; then
+  unzip -o "$RAW/dataset.zip" -d "$RAW/"
+  rm "$RAW/dataset.zip"
 fi
 
-ls -la data/
+ls -la "$RAW/"

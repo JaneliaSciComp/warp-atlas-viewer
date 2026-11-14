@@ -1,6 +1,6 @@
 /** Lazy loader for the mapZebrain whole-brain meshes.
  *
- *  These live in their own manifest (preprocessed/meshes.json), separate
+ *  These live in their own manifest (data/processed/meshes.json), separate
  *  from neurons.json, for two reasons: the primary dataset load path stays
  *  completely untouched, and the meshes are only fetched when a user
  *  actually turns one on rather than upfront with the cell data.
@@ -12,7 +12,7 @@
  */
 import { streamBin } from './dataLoader';
 
-const PREPROCESSED_BASE = './preprocessed/';
+const PREPROCESSED_BASE = './data/processed/';
 
 export type BrainMeshKey = 'outline' | 'fibers' | 'cellBodies';
 
@@ -127,7 +127,7 @@ let manifestPromise: Promise<MeshManifest | null> | null = null;
 
 /** Resolves to null (never rejects) when the meshes have not been generated,
  *  so the UI can show a "run scripts/fetch_meshes.py" hint instead of
- *  breaking. Also covers mock mode, which has no preprocessed/ at all. */
+ *  breaking. Also covers mock mode, which has no data/processed/ at all. */
 export function loadMeshManifest(): Promise<MeshManifest | null> {
   if (!manifestPromise) {
     manifestPromise = (async () => {
@@ -153,7 +153,7 @@ export function loadBrainMesh(key: BrainMeshKey): Promise<Float32Array> {
   const p = (async () => {
     const manifest = await loadMeshManifest();
     if (!manifest) {
-      throw new Error('preprocessed/meshes.json not found - run scripts/fetch_meshes.py');
+      throw new Error('data/processed/meshes.json not found - run scripts/fetch_meshes.py');
     }
     const entry = manifest.meshes[key];
     const res = await fetch(`${PREPROCESSED_BASE}${entry.file}`, { cache: 'no-cache' });
