@@ -38,7 +38,8 @@ jobs:
         run: npm run docs:build
 
   smoke:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is now 26.04, which Playwright 1.60 can't install chromium on.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
